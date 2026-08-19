@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Job Market Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050A18;color:white;font-family:"Segoe UI",Arial}
+.container{width:90%;max-width:1100px;margin:40px auto}
+.header{text-align:center;margin-bottom:35px}
+.header h1{font-size:34px;margin:0}
+.header p,.subtitle{color:#aeb9d3}
+.card{background:#0d1428;border:1px solid #29416d;border-radius:20px;padding:35px}
+h2{margin:0 0 10px;font-size:25px}
+.subtitle{margin-bottom:25px}
+.input-area{display:flex;gap:12px}
+input{flex:1;padding:17px;background:#050A18;border:1px solid #315080;
+border-radius:12px;color:white;font-size:16px;outline:none}
+input:focus{border-color:#269cff}
+button{padding:0 28px;border:0;border-radius:12px;
+background:linear-gradient(135deg,#168cff,#7b4dff);
+color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+.answer{margin-top:25px;padding:25px;min-height:180px;
+background:#050A18;border:1px solid #24375d;border-radius:15px}
+.answer-title{color:#5ebdff;font-weight:bold;margin-bottom:15px}
+#result{white-space:pre-wrap;line-height:1.7;color:#e5e9f5}
+.footer{text-align:center;color:#66728d;font-size:12px;margin-top:20px}
+@media(max-width:700px){.input-area{flex-direction:column}button{height:50px}}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+<h1>🤖 AI Job Market Assistant</h1>
+<p>Ask anything about the Pune Job Market</p>
+</div>
+
+<div class="card">
+<h2>Your AI Job Market Assistant</h2>
+<div class="subtitle">
+Ask natural-language questions about companies, roles, skills,
+salaries and opportunities.
+</div>
+
+<div class="input-area">
+<input id="question" placeholder="Example: Which companies are hiring Data Analysts?"
+onkeydown="if(event.key==='Enter')askAI()">
+<button id="askBtn" onclick="askAI()">ASK AI</button>
+</div>
+
+<div class="answer">
+<div class="answer-title">🤖 AI RESPONSE</div>
+<div id="result">Your AI-powered job market answer will appear here.</div>
+</div>
+</div>
+
+<div class="footer">
+Powered by Python • Flask • Gemini AI • Pune Job Market Data
+</div>
+
+</div>
+
+<script>
+async function askAI(){
+const input=document.getElementById("question");
+const result=document.getElementById("result");
+const btn=document.getElementById("askBtn");
+const question=input.value.trim();
+
+if(!question){
+result.innerText="Please enter a question first.";
+return;
+}
+
+btn.disabled=true;
+btn.innerText="ANALYZING...";
+result.innerText="🤖 Analyzing the Pune job market...";
+
+try{
+const response=await fetch("/ask",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({question})
+});
+
+const data=await response.json();
+result.innerText=data.error?"⚠️ "+data.error:data.answer;
+
+}catch(error){
+result.innerText="⚠️ Unable to connect to the AI service.";
+}
+
+btn.disabled=false;
+btn.innerText="ASK AI";
+}
+</script>
+
+</body>
+</html>
